@@ -1,0 +1,28 @@
+body {
+  font-family: sans-serif;
+  margin: 0;
+  padding: 20px;
+  background: #f4f4f4;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.board {
+  display: flex;
+  gap: 16px;
+}
+.column {
+  flex: 1;
+  background: #fff;
+  padding: 12px;
+  border-radius: 6px;
+}
+.card {
+  background: #eef2ff;
+  padding: 8px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+}

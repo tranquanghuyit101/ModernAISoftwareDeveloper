@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Task Board (Vague Prompt Version)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Team Task Board</h1>
+    <form id="task-form">
+      <input type="text" id="task-input" placeholder="Add a task..." />
+      <button type="submit">Add</button>
+    </form>
+  </header>
+  <main class="board">
+    <section class="column">
+      <h2>To Do</h2>
+      <div id="todo-list" class="list"></div>
+    </section>
+    <section class="column">
+      <h2>Doing</h2>
+      <div id="doing-list" class="list"></div>
+    </section>
+    <section class="column">
+      <h2>Done</h2>
+      <div id="done-list" class="list"></div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
