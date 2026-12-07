@@ -44,11 +44,7 @@ UniEvent helps university students discover club events in one place, RSVP with 
 ## Team Roles (Rotated at Session 6)
 | Member | S1–S5 Role | S6–S10 Role |
 |--------|------------|-------------|
-| Nguyen Minh Anh | Product/Spec owner | Reviewer |
-| Tran Quoc Huy | Tech lead | Security & DevOps lead |
-| Le Hoang Nam | QA/Test lead | Product/Spec owner |
-| Pham Thu Ha | Security & DevOps lead | Tech lead |
-| Vo Duc Thinh | Reviewer | QA/Test lead |
+| Tran Quang Huy | Product/Spec owner | Tech lead | Security & DevOps lead | Reviewer | QA/Test lead
 
 ## Project Documentation
 - [Problem Statement](docs/problem-statement.md)
