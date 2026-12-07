@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+.env.test
+*.db
+*.db-journal
+server/prisma/*.db
+server/prisma/*.db-journal
+playwright-report/
+test-results/
+semgrep.txt
+.DS_Store
