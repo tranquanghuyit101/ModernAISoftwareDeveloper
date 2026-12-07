@@ -1,8 +1,17 @@
 import { config as loadDotenv } from "dotenv";
+import crypto from "node:crypto";
 import path from "node:path";
 
 loadDotenv({ path: path.resolve(process.cwd(), "../.env") });
 loadDotenv();
+
+let ephemeralDevSecret: string | null = null;
+function getDevSecret(): string {
+  if (!ephemeralDevSecret) {
+    ephemeralDevSecret = crypto.randomBytes(32).toString("hex");
+  }
+  return ephemeralDevSecret;
+}
 
 export interface EnvConfig {
   port: number;
@@ -24,7 +33,7 @@ export function getEnvConfig(strict = false): EnvConfig {
 
   const jwtSecret =
     process.env.JWT_SECRET ||
-    (nodeEnv === "production" ? "" : "dev-only-secret-change-in-prod");
+    (nodeEnv === "production" ? "" : getDevSecret());
   const corsOrigin = process.env.CORS_ORIGIN || "http://localhost:5173";
 
   if (strict || nodeEnv === "production") {

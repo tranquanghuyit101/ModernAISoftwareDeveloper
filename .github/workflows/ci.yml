@@ -33,4 +33,5 @@ jobs:
     container: semgrep/semgrep
     steps:
       - uses: actions/checkout@v4
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: semgrep scan --config auto --error
