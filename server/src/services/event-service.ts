@@ -11,6 +11,7 @@ export interface EventSummary {
   eventDate: string;
   capacity: number;
   isOutdoor: boolean;
+  imageUrl: string;
   ownerId: number;
   ownerName: string;
   goingCount: number;
@@ -18,6 +19,15 @@ export interface EventSummary {
   myRsvpStatus: string | null;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface EventAttendee {
+  name: string;
+  status: string;
+}
+
+export interface EventDetail extends EventSummary {
+  attendees: EventAttendee[];
 }
 
 export interface EventCreateInput {
@@ -29,6 +39,7 @@ export interface EventCreateInput {
   eventDate: string;
   capacity?: number;
   isOutdoor?: boolean;
+  imageUrl?: string;
 }
 
 export type EventUpdateInput = Partial<EventCreateInput>;
@@ -44,6 +55,7 @@ function mapEvent(
     eventDate: string;
     capacity: number;
     isOutdoor: boolean;
+    imageUrl: string;
     ownerId: number;
     createdAt: Date;
     updatedAt: Date;
@@ -68,6 +80,7 @@ function mapEvent(
     eventDate: ev.eventDate,
     capacity: ev.capacity,
     isOutdoor: ev.isOutdoor,
+    imageUrl: ev.imageUrl,
     ownerId: ev.ownerId,
     ownerName: ev.owner.name,
     goingCount,
@@ -111,19 +124,33 @@ export async function listEvents(filters: {
 export async function getEventById(
   id: number,
   currentUserId?: number
-): Promise<EventSummary> {
+): Promise<EventDetail> {
   const ev = await prisma.event.findUnique({
     where: { id },
     include: {
       owner: { select: { name: true } },
-      rsvps: { select: { status: true, userId: true } },
+      rsvps: {
+        select: {
+          status: true,
+          userId: true,
+          user: { select: { name: true } },
+        },
+        orderBy: { createdAt: "asc" },
+      },
     },
   });
 
   if (!ev) {
     throw new AppError(404, "Event not found");
   }
-  return mapEvent(ev, currentUserId);
+
+  return {
+    ...mapEvent(ev, currentUserId),
+    attendees: ev.rsvps.map((r) => ({
+      name: r.user.name,
+      status: r.status,
+    })),
+  };
 }
 
 export async function createEvent(
@@ -140,6 +167,7 @@ export async function createEvent(
       eventDate: input.eventDate.trim(),
       capacity: input.capacity ?? 30,
       isOutdoor: input.isOutdoor ?? false,
+      imageUrl: (input.imageUrl ?? "").trim(),
       ownerId,
     },
     include: {
@@ -175,6 +203,7 @@ export async function updateEvent(
       ...(input.eventDate !== undefined ? { eventDate: input.eventDate.trim() } : {}),
       ...(input.capacity !== undefined ? { capacity: input.capacity } : {}),
       ...(input.isOutdoor !== undefined ? { isOutdoor: input.isOutdoor } : {}),
+      ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl.trim() } : {}),
     },
     include: {
       owner: { select: { name: true } },

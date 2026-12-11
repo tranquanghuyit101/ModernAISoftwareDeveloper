@@ -14,11 +14,21 @@ export interface EventItem {
   eventDate: string;
   capacity: number;
   isOutdoor: boolean;
+  imageUrl: string;
   ownerId: number;
   ownerName: string;
   goingCount: number;
   interestedCount: number;
   myRsvpStatus: "GOING" | "INTERESTED" | null;
+}
+
+export interface EventAttendee {
+  name: string;
+  status: string;
+}
+
+export interface EventDetail extends EventItem {
+  attendees: EventAttendee[];
 }
 
 export interface WeatherAdvisory {
@@ -41,6 +51,7 @@ export interface EventPayload {
   eventDate: string;
   capacity: number;
   isOutdoor: boolean;
+  imageUrl?: string;
 }
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000";
@@ -99,6 +110,9 @@ export const api = {
       token
     );
   },
+
+  getEvent: (id: number, token?: string | null) =>
+    request<EventDetail>(`/api/events/${id}`, { method: "GET" }, token),
 
   createEvent: (payload: EventPayload, token: string) =>
     request<EventItem>(

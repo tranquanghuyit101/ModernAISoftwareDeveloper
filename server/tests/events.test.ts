@@ -116,4 +116,60 @@ describe("Events & Health API", () => {
     expect(res.body.items).toHaveLength(1);
     expect(res.body.items[0].title).toBe("AI Coding Workshop");
   });
+
+  it("saves valid https imageUrl and rejects unsafe javascript URLs with 400", async () => {
+    const { token } = await createUserAndToken("img@uni.edu", "Image Host");
+
+    const bad = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        title: "Bad Image Event",
+        location: "Room 1",
+        eventDate: "2026-12-22",
+        imageUrl: "javascript:alert(1)",
+      });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error).toMatch(/http/i);
+
+    const good = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        title: "Photo Workshop",
+        location: "Studio A",
+        eventDate: "2026-12-23",
+        imageUrl: "https://images.unsplash.com/photo-1540575467063-178a50c2df87",
+      });
+    expect(good.status).toBe(201);
+    expect(good.body.imageUrl).toBe(
+      "https://images.unsplash.com/photo-1540575467063-178a50c2df87"
+    );
+  });
+
+  it("returns event detail with attendees list and no private emails", async () => {
+    const owner = await createUserAndToken("host@uni.edu", "Club Host");
+    const student = await createUserAndToken("stu-detail@uni.edu", "Lan Student");
+
+    const created = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${owner.token}`)
+      .send({
+        title: "Detail Demo",
+        description: "Full agenda inside",
+        location: "Auditorium",
+        eventDate: "2026-12-29",
+      });
+
+    await request(app)
+      .post(`/api/events/${created.body.id}/rsvp`)
+      .set("Authorization", `Bearer ${student.token}`)
+      .send({ status: "GOING" });
+
+    const detail = await request(app).get(`/api/events/${created.body.id}`);
+    expect(detail.status).toBe(200);
+    expect(detail.body.description).toBe("Full agenda inside");
+    expect(detail.body.attendees).toEqual([{ name: "Lan Student", status: "GOING" }]);
+    expect(detail.body.attendees[0].email).toBeUndefined();
+  });
 });

@@ -13,6 +13,23 @@ import { getEventWeatherAdvisory } from "../services/weather-service.js";
 
 export const eventsRouter = Router();
 
+const imageUrlSchema = z
+  .string()
+  .trim()
+  .max(500, "Image URL must be at most 500 characters")
+  .refine(
+    (val) => {
+      if (!val) return true;
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
+    },
+    { message: "Image URL must be a valid http(s) URL" }
+  );
+
 const createEventSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(100, "Title must be at most 100 characters"),
   description: z.string().max(1000).optional(),
@@ -22,6 +39,7 @@ const createEventSchema = z.object({
   eventDate: z.string().trim().min(1, "Event date is required"),
   capacity: z.coerce.number().int().min(1, "Capacity must be at least 1").max(1000).optional(),
   isOutdoor: z.boolean().optional(),
+  imageUrl: imageUrlSchema.optional(),
 });
 
 const updateEventSchema = createEventSchema.partial();

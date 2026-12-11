@@ -27,6 +27,7 @@ model Event {
   eventDate   String
   capacity    Int      @default(30)
   isOutdoor   Boolean  @default(false)
+  imageUrl    String   @default("")
   ownerId     Int
   owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   rsvps       Rsvp[]
